@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'account.dart';
 
 class Drink {
   const Drink({required this.id, required this.name, required this.assetPath});
@@ -38,23 +39,102 @@ class _LandingState extends State<Landing> {
     });
   }
 
+  void _showCart() {
+    final cartDrinks = drinks
+        .where((drink) => (_quantities[drink.id] ?? 0) > 0)
+        .toList();
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (_) => SafeArea(
+        top: false,
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.all(24),
+          children: [
+            Text('Cart', style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 12),
+            if (cartDrinks.isEmpty) const Text('You cart is empty'),
+            for (final drink in cartDrinks)
+              ListTile(
+                title: Text(drink.name),
+                trailing: Text('x${_quantities[drink.id]}'),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final selectedDrink = drinks[_selectedIndex];
     final quantity = _quantities[selectedDrink.id] ?? 0;
+    final today = DateTime.now();
+    final dateLabel = '${today.day}/${today.month}/${today.year}';
+    final quantityButtonStyle = IconButton.styleFrom(
+      backgroundColor: const Color(0xFFC5EF8A),
+      foregroundColor: Colors.black,
+    );
 
     return Scaffold(
+      bottomNavigationBar: SafeArea(
+        top: false,
+        minimum: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          decoration: BoxDecoration(
+            color: const Color(0xFFC5EF8A),
+            borderRadius: BorderRadius.circular(24),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              IconButton(
+                tooltip: 'Cart',
+                icon: const Icon(Icons.shopping_bag_outlined),
+                onPressed: _showCart,
+              ),
+              Semantics(
+                selected: true,
+                child: const Tooltip(
+                  message: 'Home',
+                  child: Padding(
+                    padding: EdgeInsets.all(12),
+                    child: Icon(Icons.home),
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: 'Profile',
+                icon: const Icon(Icons.person),
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const ProfilePage(account: ac1),
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+
       body: SafeArea(
         child: Column(
           children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(24, 24, 24, 12),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  'Good Morning Shrey!',
-                  style: TextStyle(fontSize: 28),
-                ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 24, 24, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(dateLabel, style: const TextStyle(fontSize: 18)),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Good Morning Shrey!',
+                    style: Theme.of(context).textTheme.headlineMedium,
+                  ),
+                ],
               ),
             ),
             Expanded(
@@ -92,18 +172,20 @@ class _LandingState extends State<Landing> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   const Text('Add to Cart'),
-                  IconButton(
-                    tooltip: 'Add one ${selectedDrink.name}',
-                    icon: const Icon(Icons.add),
-                    onPressed: () => _changeQuantity(selectedDrink.id, 1),
-                  ),
-                  Text('$quantity'),
-                  IconButton(
+                  IconButton.filled(
                     tooltip: 'Remove one ${selectedDrink.name}',
                     icon: const Icon(Icons.remove),
                     onPressed: quantity == 0
                         ? null
                         : () => _changeQuantity(selectedDrink.id, -1),
+                    style: quantityButtonStyle,
+                  ),
+                  Text('$quantity'),
+                  IconButton.filled(
+                    tooltip: 'Add one ${selectedDrink.name}',
+                    icon: const Icon(Icons.add),
+                    onPressed: () => _changeQuantity(selectedDrink.id, 1),
+                    style: quantityButtonStyle,
                   ),
                 ],
               ),

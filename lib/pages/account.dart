@@ -28,26 +28,65 @@ const ac1 = Account(
 );
 
 class AccountCard extends StatelessWidget {
-  const AccountCard({Key? key}) : super(key: key);
+  const AccountCard({super.key, required this.account});
+  final Account account;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: Colors.white,
-      padding: EdgeInsets.all(16),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              CircleAvatar(
-                radius: 30,
-                backgroundImage: AssetImage(ac1.accountImage),
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            CircleAvatar(
+              radius: 30,
+              backgroundImage: AssetImage(account.accountImage),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    account.name,
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  Text(account.location),
+                ],
               ),
-              Column(children: [Text(ac1.name), Text(ac1.location)]),
-              ElevatedButton(onPressed: () {}, child: Text('Edit')),
-            ],
-          ),
-        ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class ProfilePage extends StatelessWidget {
+  const ProfilePage({super.key, required this.account});
+  final Account account;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Profile')),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(24),
+          children: [
+            AccountCard(account: account),
+            const SizedBox(height: 16),
+            ListTile(
+              leading: const Icon(Icons.phone_outlined),
+              title: const Text('Phone number'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.receipt_long_outlined),
+              title: const Text('Orders'),
+              trailing: Text('${account.orderCount}'),
+            ),
+          ],
+        ),
       ),
     );
   }

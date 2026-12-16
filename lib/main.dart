@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-// import 'pages/landing.dart';
-import 'pages/account.dart';
+import 'pages/landing.dart';
+
+// import 'pages/account.dart'
 
 void main() {
   runApp(const MyApp());
@@ -21,7 +22,7 @@ class MyApp extends StatelessWidget {
           seedColor: const Color.fromARGB(255, 58, 183, 58),
         ),
       ),
-      home: const AccountPage(),
+      home: const Landing(),
     );
   }
 }

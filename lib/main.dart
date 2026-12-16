@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'pages/landing.dart';
+
+// import 'pages/landing.dart';
+import 'pages/account.dart';
 
 void main() {
   runApp(const MyApp());
@@ -15,13 +17,14 @@ class MyApp extends StatelessWidget {
       title: 'Flutter Demo',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: .fromSeed(seedColor: const Color.fromARGB(255, 58, 183, 58)),
+        colorScheme: .fromSeed(
+          seedColor: const Color.fromARGB(255, 58, 183, 58),
+        ),
       ),
-      home: const Landing(),
+      home: const AccountPage(),
     );
   }
 }
-
 
 // class _MyHomePageState extends State<MyHomePage> {
 //   int _counter = 0;

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:myapp/pages/account.dart';
 import 'package:myapp/pages/landing.dart';
+import 'package:myapp/services/api_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 // Keep authentication local to the tests; no real credentials or network calls.
@@ -20,6 +21,25 @@ class _MemoryAuthStorage extends GotrueAsyncStorage {
   Future<void> removeItem({required String key}) async {
     _values.remove(key);
   }
+}
+
+Map<String, dynamic> _drink(String id, String name) => {
+  'id': id,
+  'name': name,
+  'description': 'Test drink',
+  'category': 'Coffee',
+  'price_paise': 15000,
+  'image_url': null,
+};
+
+class _TestApi extends ApiService {
+  List<Map<String, dynamic>> menu = [
+    _drink('iced-coffee', 'Iced Coffee'),
+    _drink('latte', 'Latte'),
+  ];
+
+  @override
+  Future<dynamic> getMenu() async => menu;
 }
 
 void main() {
@@ -43,7 +63,7 @@ void main() {
   });
 
   testWidgets('Cart and selected drink survive tab changes', (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: Landing()));
+    await tester.pumpWidget(MaterialApp(home: Landing(api: _TestApi())));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byTooltip('Add one Iced Coffee'));
@@ -64,7 +84,7 @@ void main() {
   });
 
   testWidgets('Profile navigation keeps the navbar visible', (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: Landing()));
+    await tester.pumpWidget(MaterialApp(home: Landing(api: _TestApi())));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byTooltip('Profile'));
@@ -98,5 +118,34 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(AccountPage).hitTestable(), findsOneWidget);
     expect(find.byTooltip('Cart').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('Refreshing the menu displays newly added backend drinks', (
+    tester,
+  ) async {
+    final api = _TestApi();
+    await tester.pumpWidget(MaterialApp(home: Landing(api: api)));
+    await tester.pumpAndSettle();
+
+    api.menu = [_drink('new-drink', 'New Drink'), ...api.menu];
+    await tester.tap(find.byTooltip('Refresh menu'));
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip('Add one New Drink').hitTestable(), findsOneWidget);
+    expect(find.byTooltip('Cart').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('An empty menu can be refreshed without an index error', (
+    tester,
+  ) async {
+    final api = _TestApi()..menu = [];
+    await tester.pumpWidget(MaterialApp(home: Landing(api: api)));
+    await tester.pumpAndSettle();
+
+    expect(find.text('No drinks available. Refresh'), findsOneWidget);
+    api.menu = [_drink('tea', 'Tea')];
+    await tester.tap(find.text('No drinks available. Refresh'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Add one Tea').hitTestable(), findsOneWidget);
   });
 }

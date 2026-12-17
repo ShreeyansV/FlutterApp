@@ -40,6 +40,13 @@ def supabase_request(method,path,token=None,params=None,payload=None,prefer=None
             detail="Access denied",
         )
     if response.status_code >= 400:
+        if path == "/rest/v1/rpc/place_order" and response.status_code == 400:
+            try:
+                message = response.json().get("message")
+            except (ValueError, AttributeError):
+                message = None
+            if message in ("Cart is empty", "Some drinks are unavailable"):
+                raise HTTPException(status_code=409, detail=message)
         raise HTTPException(
             status_code=400 if response.status_code < 500 else 502,
             detail="Database request failed",

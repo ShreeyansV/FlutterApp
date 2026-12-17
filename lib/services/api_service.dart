@@ -3,6 +3,16 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+class ApiException implements Exception {
+  const ApiException(this.statusCode, this.message);
+
+  final int statusCode;
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
 class ApiService {
   static const baseUrl = String.fromEnvironment('API_BASE_URL');
 
@@ -12,7 +22,14 @@ class ApiService {
     Map<String, dynamic>? body,
     bool authenticated = true,
   }) async {
-    final request = http.Request(method, Uri.parse('$baseUrl$path'));
+    final base = baseUrl.trim().replaceFirst(RegExp(r'/+$'), '');
+    final uri = Uri.tryParse('$base$path');
+    if (uri == null ||
+        !uri.hasAuthority ||
+        (uri.scheme != 'http' && uri.scheme != 'https')) {
+      throw StateError('Missing or invalid API_BASE_URL configuration');
+    }
+    final request = http.Request(method, uri);
 
     request.headers['Content-Type'] = 'application/json';
 
@@ -30,10 +47,21 @@ class ApiService {
       request.body = jsonEncode(body);
     }
 
-    final response = await http.Response.fromStream(await request.send());
+    Future<http.Response> send() async =>
+        http.Response.fromStream(await request.send());
+    final response = await send().timeout(const Duration(seconds: 90));
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw Exception('API request failed: ${response.statusCode}');
+      String message = 'API request failed: ${response.statusCode}';
+      try {
+        final data = jsonDecode(response.body);
+        if (data is Map && data['detail'] is String) {
+          message = data['detail'] as String;
+        }
+      } catch (_) {
+        // Render may return an HTML error response instead of JSON.
+      }
+      throw ApiException(response.statusCode, message);
     }
 
     return response.body.isEmpty ? null : jsonDecode(response.body);

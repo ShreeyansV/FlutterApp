@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'orders.dart';
+
 class Account {
   const Account({
     required this.id,
@@ -123,6 +125,10 @@ class ProfilePage extends StatelessWidget {
             ListTile(
               leading: const Icon(Icons.receipt_long_outlined),
               title: const Text('Orders'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push<void>(
+                MaterialPageRoute<void>(builder: (_) => const OrdersPage()),
+              ),
             ),
             const Divider(),
             ListTile(

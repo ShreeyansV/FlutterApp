@@ -1,4 +1,3 @@
-from os import supports_bytes_environ
 from uuid import UUID
 from fastapi import FastAPI, Depends, HTTPException
 from fastapi.security import (HTTPBearer, HTTPAuthorizationCredentials)
@@ -51,7 +50,7 @@ def get_cart(user=Depends(current_user)):
         token=user["token"],
         params={
             "user_id": f"eq.{user['id']}",
-            "select": "drinks_id,quantity,drinks(*)"
+            "select": "drink_id,quantity,drinks(*)"
         }
     )
 
@@ -81,22 +80,21 @@ def update_cart(
                 "is_available": "eq.true"
             }
         )
-    if not drinks:
-        raise HTTPException(
-            status_code=404, detail="Drink unvailable",
+        if not drinks:
+            raise HTTPException(
+                status_code=404, detail="Drink unavailable",
+            )
+        supabase_request(
+            "POST", "/rest/v1/cart_items",
+            token=user["token"],
+            params={"on_conflict": "user_id,drink_id"},
+            payload={
+                "user_id": user["id"],
+                "drink_id": drink_id,
+                "quantity": body.quantity,
+            },
+            prefer="resolution=merge-duplicates",
         )
-    supabase_request("POST","/rest/v1/cart_items",
-    token=user["token"],
-    params={
-        "on_conflict": "user_id,drink_id",
-    },
-    payload={
-        "user_id": user["id"],
-        "drink_id": drink_id,
-        "quantity": body.quantity, 
-    },
-    prefer="resolution=merge-duplicates",
-    )
     return {
         "drink_id": drink_id,
         "quantity": body.quantity,
@@ -124,11 +122,11 @@ def place_order(
 def get_orders(user=Depends(current_user)):
     return supabase_request(
         "GET",
-        "/rest/v1/orderes",
-        token=user["tokens"],
+        "/rest/v1/orders",
+        token=user["token"],
         params={
             "user_id": f"eq.{user['id']}",
             "select": "*,order_items(*)",
-            "order": "creared_at.desc",
+            "order": "created_at.desc",
         }
     )

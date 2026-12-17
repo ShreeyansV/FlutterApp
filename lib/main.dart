@@ -2,9 +2,19 @@ import 'package:material_ui/material_ui.dart';
 
 import 'pages/landing.dart';
 
+import 'package:supabase_flutter/supabase_flutter.dart';
+
 // import 'pages/account.dart'
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+  const supabaseKey = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
+  if (supabaseKey.isEmpty || supabaseUrl.isEmpty) {
+    throw StateError('Missing Supabase Credentials');
+  }
+  await Supabase.initialize(url: supabaseUrl, publishableKey: supabaseKey);
+
   runApp(const MyApp());
 }
 

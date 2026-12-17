@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import 'account.dart';
 
 class Drink {
@@ -28,6 +29,14 @@ class Landing extends StatefulWidget {
 
 class _LandingState extends State<Landing> {
   int _selectedIndex = 0;
+  int _selectedTab = 1;
+
+  void _changeTab(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
+
   final Map<String, int> _quantities = {};
 
   void _changeQuantity(String drinkId, int change) {
@@ -110,7 +119,7 @@ class _LandingState extends State<Landing> {
                 onPressed: () {
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(
-                      builder: (_) => const ProfilePage(account: ac1),
+                      builder: (_) => const AccountGate(),
                     ),
                   );
                 },
